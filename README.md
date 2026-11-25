@@ -1,8 +1,8 @@
 # POS System (WPF)
 
-A point-of-sale and inventory app for a small store, built with WPF on .NET 8 using the MVVM pattern.
+A POS app for a small store, built with WPF on .NET 8 using the MVVM pattern.
 
-This is a remake of an earlier Windows Forms lab assignment (Lab 4), as a part of the course C#.NET at Karlstad University (DVGB07).
+This is a remake of an earlier Windows Forms lab assignment as a part of the course C#.NET at Karlstad University (DVGB07).
 
 ## How to run
 
