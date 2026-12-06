@@ -1,0 +1,178 @@
+<UserControl x:Class="Assignment4Modified.Views.SalesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="400" MinWidth="320" />
+            <ColumnDefinition Width="4" />
+            <ColumnDefinition Width="*" MinWidth="300" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ========== Left: receipt (cart) ========== -->
+        <GroupBox Grid.Column="0" Header="Receipt">
+            <DockPanel>
+                <!-- Big green pay button at the bottom, showing the total -->
+                <Button DockPanel.Dock="Bottom" Style="{StaticResource SuccessButton}" Height="59" FontSize="18"
+                        Command="{Binding CheckoutCommand}">
+                    <TextBlock Text="{Binding Total, StringFormat=Finalize Purchase   ({0:C})}" />
+                </Button>
+
+                <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusMessage}" Style="{StaticResource Status}" Margin="2,6" />
+
+                <!-- Totals, amount tendered and change -->
+                <Border DockPanel.Dock="Bottom" BorderBrush="Silver" BorderThickness="0,1,0,0" Padding="2,8,2,6">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="Items:" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding ItemCount}" HorizontalAlignment="Right" />
+                        <TextBlock Grid.Row="1" Text="Subtotal:" Margin="0,3,0,0" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Subtotal, StringFormat=C}" HorizontalAlignment="Right" Margin="0,3,0,0" />
+                        <TextBlock Grid.Row="2" Text="{Binding TaxLabel, StringFormat={}{0}:}" Margin="0,3,0,0" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Tax, StringFormat=C}" HorizontalAlignment="Right" Margin="0,3,0,0" />
+                        <TextBlock Grid.Row="3" Text="Total:" FontWeight="Bold" Margin="0,3,0,0" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Total, StringFormat=C}" FontWeight="Bold" HorizontalAlignment="Right" Margin="0,3,0,0" />
+
+                        <DockPanel Grid.Row="4" Grid.ColumnSpan="2" Margin="0,10,0,0">
+                            <TextBlock Text="Amount tendered:" Style="{StaticResource FormLabel}" />
+                            <TextBox Text="{Binding AmountTendered, UpdateSourceTrigger=PropertyChanged}" />
+                        </DockPanel>
+                        <TextBlock Grid.Row="5" Text="Change:" Margin="0,6,0,0" />
+                        <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Change, StringFormat=C, TargetNullValue=-}"
+                                   FontWeight="Bold" HorizontalAlignment="Right" Margin="0,6,0,0" />
+                    </Grid>
+                </Border>
+
+                <Button DockPanel.Dock="Bottom" Content="Clear receipt" HorizontalAlignment="Right" Margin="0,4"
+                        Command="{Binding ClearCartCommand}" />
+
+                <!-- Receipt rows -->
+                <Grid>
+                    <TextBlock Text="The receipt is empty. Click a product to add it."
+                               Style="{StaticResource Muted}" TextAlignment="Center" VerticalAlignment="Center" Margin="20"
+                               Visibility="{Binding IsCartEmpty, Converter={StaticResource BoolToVisibility}}" />
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding Cart}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="Gainsboro" BorderThickness="0,0,0,1">
+                                        <Grid Height="48">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="34" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="80" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock Text="{Binding Product.Name}" FontSize="13" TextWrapping="Wrap"
+                                                       VerticalAlignment="Center" Margin="2,0,6,0" />
+                                            <Button Grid.Column="1" Content="&lt;" Style="{StaticResource IconButton}"
+                                                    Command="{Binding DataContext.DecreaseQuantityCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Quantity}" FontSize="13"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <Button Grid.Column="3" Content="&gt;" Style="{StaticResource IconButton}"
+                                                    Command="{Binding DataContext.IncreaseQuantityCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}" />
+                                            <TextBlock Grid.Column="4" Text="{Binding LineTotal, StringFormat=C}" FontSize="13"
+                                                       HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                            <Button Grid.Column="5" Content="X" Width="40" Height="30" Padding="0"
+                                                    Command="{Binding DataContext.RemoveFromCartCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </DockPanel>
+        </GroupBox>
+
+        <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext" />
+
+        <!-- ========== Right: search + product tiles grouped by category ========== -->
+        <DockPanel Grid.Column="2">
+            <DockPanel DockPanel.Dock="Top" Margin="3,3,3,6">
+                <TextBlock Text="Search:" Style="{StaticResource FormLabel}" />
+                <Button DockPanel.Dock="Right" Content="Clear" Margin="6,0,0,0" Command="{Binding ClearSearchCommand}" />
+                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+            </DockPanel>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding Products}">
+                    <!-- One group box per category; every second one is grey, like "Dataspel" in the lab -->
+                    <ItemsControl.GroupStyle>
+                        <GroupStyle AlternationCount="2">
+                            <GroupStyle.ContainerStyle>
+                                <Style TargetType="GroupItem">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="GroupItem">
+                                                <GroupBox x:Name="Box" Header="{Binding Name}" MinHeight="195">
+                                                    <ItemsPresenter Margin="5" />
+                                                </GroupBox>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                                                        <Setter TargetName="Box" Property="Background" Value="{StaticResource AltGroupBrush}" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </GroupStyle.ContainerStyle>
+                        </GroupStyle>
+                    </ItemsControl.GroupStyle>
+
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+
+                    <!-- Product tile -->
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Width="150" Height="150" Margin="3" Padding="2" Background="Black">
+                                <DockPanel>
+                                    <Border x:Name="StockLabel" DockPanel.Dock="Bottom" Height="25" Background="{StaticResource SuccessBrush}">
+                                        <TextBlock Text="{Binding Quantity, StringFormat={}{0} in stock}" FontSize="13" FontWeight="Bold"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <Button Command="{Binding DataContext.AddToCartCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" ToolTip="{Binding Price, StringFormat=C}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontSize="16" TextWrapping="Wrap" TextAlignment="Center" />
+                                            <TextBlock Text="{Binding Price, StringFormat=C}" FontSize="13" TextAlignment="Center"
+                                                       Foreground="{StaticResource MutedTextBrush}" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                    </Button>
+                                </DockPanel>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsInStock}" Value="False">
+                                    <Setter TargetName="StockLabel" Property="Background" Value="{StaticResource DangerBrush}" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</UserControl>
