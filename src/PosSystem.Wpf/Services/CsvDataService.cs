@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.IO;
-using Assignment4Modified.Models;
+using PosSystem.Core;
 
-namespace Assignment4Modified.Services;
+namespace PosSystem.Wpf.Services;
 
 /*
  * Stores everything in four CSV files in one folder:

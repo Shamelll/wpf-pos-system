@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace Assignment4Modified.Views;
+namespace PosSystem.Wpf.Views;
 
 public partial class MainWindow : Window
 {

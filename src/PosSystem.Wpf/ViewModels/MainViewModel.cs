@@ -1,7 +1,7 @@
-using Assignment4Modified.Common;
-using Assignment4Modified.Services;
+using PosSystem.Core;
+using PosSystem.Wpf.Services;
 
-namespace Assignment4Modified.ViewModels;
+namespace PosSystem.Wpf.ViewModels;
 
 // Root view model, set as the DataContext of MainWindow.
 // All three tabs share the same DataStore and IDialogService.

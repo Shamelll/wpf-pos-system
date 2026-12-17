@@ -1,4 +1,4 @@
-namespace Assignment4Modified.Services;
+namespace PosSystem.Wpf.Services;
 
 // Lets view models talk to the user without referencing WPF.
 public interface IDialogService

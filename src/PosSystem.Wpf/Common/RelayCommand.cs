@@ -1,6 +1,6 @@
 using System.Windows.Input;
 
-namespace Assignment4Modified.Common;
+namespace PosSystem.Wpf.Common;
 
 // ICommand implementation
 public class RelayCommand : ICommand

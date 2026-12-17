@@ -2,11 +2,11 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Windows.Data;
 using System.Windows.Input;
-using Assignment4Modified.Common;
-using Assignment4Modified.Models;
-using Assignment4Modified.Services;
+using PosSystem.Wpf.Common;
+using PosSystem.Core;
+using PosSystem.Wpf.Services;
 
-namespace Assignment4Modified.ViewModels;
+namespace PosSystem.Wpf.ViewModels;
 
 public class HistoryViewModel : ObservableObject
 {

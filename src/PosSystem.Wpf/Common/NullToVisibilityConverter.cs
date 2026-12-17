@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
 
-namespace Assignment4Modified.Common;
+namespace PosSystem.Wpf.Common;
 
 // Non-null => Visible, null => Collapsed. ConverterParameter=Invert flips this.
 // Used to switch between a hint ("Select a sale...") and the real content.

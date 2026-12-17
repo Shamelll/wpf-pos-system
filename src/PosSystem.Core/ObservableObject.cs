@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace Assignment4Modified.Common;
+namespace PosSystem.Core;
 
 // Base class for every model and view model the UI binds to.
 // Implements INotifyPropertyChanged

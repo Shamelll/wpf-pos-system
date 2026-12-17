@@ -1,6 +1,6 @@
 ﻿using System.Windows.Controls;
 
-namespace Assignment4Modified.Views;
+namespace PosSystem.Wpf.Views;
 
 public partial class HistoryView : UserControl
 {

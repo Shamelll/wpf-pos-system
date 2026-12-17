@@ -1,6 +1,6 @@
-using Assignment4Modified.Common;
+using PosSystem.Core;
 
-namespace Assignment4Modified.Models;
+namespace PosSystem.Wpf.Models;
 
 // One line in the shopping cart 
 public class CartItem : ObservableObject

@@ -1,4 +1,4 @@
-namespace Assignment4Modified.Models;
+namespace PosSystem.Core;
 
 // One completed purchase
 public class Sale

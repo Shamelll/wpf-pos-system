@@ -2,11 +2,11 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Markup;
-using Assignment4Modified.Services;
-using Assignment4Modified.ViewModels;
-using Assignment4Modified.Views;
+using PosSystem.Wpf.Services;
+using PosSystem.Wpf.ViewModels;
+using PosSystem.Wpf.Views;
 
-namespace Assignment4Modified;
+namespace PosSystem.Wpf;
 
 public partial class App : Application
 {

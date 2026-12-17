@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
-using Assignment4Modified.Models;
+using PosSystem.Core;
 
-namespace Assignment4Modified.Services;
+namespace PosSystem.Wpf.Services;
 
 // The single in-memory source of truth shared by all three tabs.
 // A sale on the Sales tab immediately lowers stock on Product Management and appears in History.

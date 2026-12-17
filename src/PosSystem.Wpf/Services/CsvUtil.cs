@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text;
 
-namespace Assignment4Modified.Services;
+namespace PosSystem.Wpf.Services;
 
 // Reads and writes CSV text.
 public static class CsvUtil

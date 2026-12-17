@@ -361,3 +361,8 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Including these would causes pointless diffs and merge conflicts.
+*.db
+*.db-shm
+*.db-wal

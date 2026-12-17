@@ -1,4 +1,4 @@
-namespace Assignment4Modified.Models;
+namespace PosSystem.Core;
 
 // A product category, e.g. "Beverages" Products refer to it by name.
 public class Category

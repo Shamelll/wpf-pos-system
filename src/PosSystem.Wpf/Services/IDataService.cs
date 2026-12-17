@@ -1,6 +1,6 @@
-using Assignment4Modified.Models;
+using PosSystem.Core;
 
-namespace Assignment4Modified.Services;
+namespace PosSystem.Wpf.Services;
 
 
 public interface IDataService

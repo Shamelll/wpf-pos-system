@@ -1,6 +1,4 @@
-using Assignment4Modified.Common;
-
-namespace Assignment4Modified.Models;
+namespace PosSystem.Core;
 
 // One item for sale. Every property raises a change notification,
 // so a stock change on one tab updates the other tabs straight away.

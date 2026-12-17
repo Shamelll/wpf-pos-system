@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace Assignment4Modified.Services;
+namespace PosSystem.Wpf.Services;
 
 public class MessageBoxDialogService : IDialogService
 {
