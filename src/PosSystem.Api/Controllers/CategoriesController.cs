@@ -1,6 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PosSystem.Api.Data;
+using PosSystem.Api.DTOs;
 using PosSystem.Api.Entities;
 
 namespace PosSystem.Api.Controllers
@@ -14,16 +15,20 @@ namespace PosSystem.Api.Controllers
             DbContext = dbContext;
         }
         private readonly PosDbContext DbContext;
-
+        
+        // Get all categories
         [HttpGet]
-        public async Task<ActionResult<List<CategoryEntity>>> GetCategories()
+        public async Task<ActionResult<List<CategoryDto>>> GetCategories()
         {
-            var categories = await DbContext.Categories.OrderBy(c => c.Name).ToListAsync();
-            return categories;
+            var categories = await DbContext.Categories.OrderBy(c => c.Name).Select(c => new CategoryDto(c.Id, c.Name)).ToListAsync();
+            return Ok(categories);
         }
 
+
+
+        // Create a category
         [HttpPost]
-        public async Task<ActionResult<CategoryEntity>> CreateCategory(CreateCategoryRequest request)
+        public async Task<ActionResult<CategoryDto>> CreateCategory(CreateCategoryRequest request)
         {
             // 1. Validate: no empty names
             if (string.IsNullOrWhiteSpace(request.Name))
@@ -47,25 +52,28 @@ namespace PosSystem.Api.Controllers
             await DbContext.SaveChangesAsync();   // the database assigns category.Id here
 
             // 4. Return 201 Created, with the new category
-            return Created($"/api/categories/{category.Id}", category);
+            var categoryDto = new CategoryDto(category.Id, name);
+            return Created($"/api/categories/{category.Id}", categoryDto);
         }
-        public record CreateCategoryRequest(string Name);
 
+        // Get category by id
         [HttpGet("{id}")]
-        public async Task<ActionResult<CategoryEntity>> GetCategoryById(int id)
+        public async Task<ActionResult<CategoryDto>> GetCategoryById(int id)
         {
             var category = await DbContext.Categories.FindAsync(id);
 
             if (category == null)
             {
-                return NotFound();
+                return NotFound($"Category with id {id} not found");
             }
 
-            return Ok(category);
+            var categoryDto = new CategoryDto(id, category.Name);
+            return Ok(categoryDto);
         }
 
+        // Get category by name
         [HttpGet("search")]
-        public async Task<ActionResult<CategoryEntity>> GetCategoryByName([FromQuery] string name)
+        public async Task<ActionResult<CategoryDto>> GetCategoryByName([FromQuery] string name)
         {
             var category = await DbContext.Categories.FirstOrDefaultAsync(c => c.Name.ToLower() == name.ToLower());
 
@@ -74,7 +82,33 @@ namespace PosSystem.Api.Controllers
                 return NotFound("Category not found");
             }
 
-            return Ok(category);
+            var categoryDto = new CategoryDto(category.Id, category.Name);
+            return Ok(categoryDto);
         }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteCategoryById(int id)
+        {
+
+            var category = await DbContext.Categories.FindAsync(id);
+
+            if (category == null)
+            {
+                return NotFound($"Category with id {id} cannot be deleted as it does not exist.");
+            }
+
+            bool notEmpty = await DbContext.Products.AnyAsync(p => p.CategoryId == id);
+
+            if (notEmpty)
+            {
+                return Conflict($"Category with id {id} contains products!");
+            }
+            DbContext.Categories.Remove(category);
+            await DbContext.SaveChangesAsync();
+
+            return NoContent();
+        }
+
+
     }
 }
