@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.IO;
 using System.Windows;
 using System.Windows.Markup;
 using PosSystem.Wpf.Services;
@@ -10,7 +9,10 @@ namespace PosSystem.Wpf;
 
 public partial class App : Application
 {
-    protected override void OnStartup(StartupEventArgs e)
+    // Where PosSystem.Api is running (the "http" profile in its launchSettings.json)
+    private const string ApiAddress = "http://localhost:5017/";
+
+    protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
@@ -22,28 +24,26 @@ public partial class App : Application
         FrameworkContentElement.LanguageProperty.OverrideMetadata(
             typeof(System.Windows.Documents.TextElement), new FrameworkPropertyMetadata(language));
 
-        // 2. Data folder next to PosSystem.exe
-        string dataDirectory = Path.Combine(AppContext.BaseDirectory, "Data");
-
         var dialogs = new MessageBoxDialogService();
 
-        // 3. Data service (seeds sample data on first run) and the shared store (loads everything)
-        DataStore store;
+        // 2. API client and the shared store, then load everything from the API
+        var api = new PosApiClient(ApiAddress);
+        var store = new DataStore(api);
         try
         {
-            store = new DataStore(new CsvDataService(dataDirectory));
+            await store.LoadAsync();
         }
-        catch (Exception ex)
+        catch (ApiException ex)
         {
-            dialogs.ShowError($"The data in {dataDirectory} could not be loaded.\n\n{ex.Message}", "POS System");
+            dialogs.ShowError($"The data could not be loaded from {ApiAddress}.\n\n{ex.Message}", "POS System");
             Shutdown(1);
             return;
         }
 
-        // 4. Root view model
-        var mainViewModel = new MainViewModel(store, dialogs, dataDirectory);
+        // 3. Root view model
+        var mainViewModel = new MainViewModel(store, dialogs);
 
-        // 5. Main window
+        // 4. Main window
         var window = new MainWindow { DataContext = mainViewModel };
         MainWindow = window;
         window.Show();

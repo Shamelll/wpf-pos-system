@@ -1,8 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PosSystem.Api.Data;
-using PosSystem.Api.DTOs;
 using PosSystem.Api.Entities;
+using PosSystem.Core.DTOs;
+
 
 namespace PosSystem.Api.Controllers
 {
@@ -81,7 +82,7 @@ namespace PosSystem.Api.Controllers
         [HttpPost]
         public async Task<ActionResult<SaleDto>> CreateSale(CreateSaleRequest request)
         {
-            // 1. Validate the request itself
+            // Validate the request itself
             if (request.Items == null || request.Items.Count == 0)
             {
                 return BadRequest("The cart is empty.");
@@ -97,13 +98,13 @@ namespace PosSystem.Api.Controllers
                 return BadRequest("Each product can only appear once in the cart.");
             }
 
-            // 2. Load every product in the cart with ONE query
+            // Load every product in the cart with ONE query
             var products = await DbContext.Products
                 .Include(p => p.Category)
                 .Where(p => productIds.Contains(p.Id))
                 .ToDictionaryAsync(p => p.Id);          // lets us look products up by id below
 
-            // 3 + 4. Check each line and build the sale
+            // Check each line and build the sale
             var sale = new SaleEntity { Date = DateTime.Now };
 
             foreach (var line in request.Items)
@@ -117,28 +118,29 @@ namespace PosSystem.Api.Controllers
                     return Conflict($"Not enough '{product.Name}' in stock ({product.Quantity} left).");
                 }
 
+                // Make the product info stay the same even if it is edited later or even removed
                 sale.Items.Add(new SaleItemEntity
                 {
                     ProductId = product.Id,
-                    ProductName = product.Name,          // snapshot: stays the same even if
-                    Category = product.Category.Name, // the product is renamed, repriced
-                    UnitPrice = product.Price,         // or deleted later
+                    ProductName = product.Name,
+                    Category = product.Category.Name,
+                    UnitPrice = product.Price,
                     Quantity = line.Quantity
                 });
 
-                product.Quantity -= line.Quantity;      // EF tracks this change
+                product.Quantity -= line.Quantity;
             }
 
-            // 5. Totals, calculated by the server, never trusted from the client
+            // Totals, calculated by the server, never trusted from the client
             sale.SubTotal = sale.Items.Sum(i => i.UnitPrice * i.Quantity);
-            sale.Tax = Math.Round(sale.SubTotal * TaxRate, 2);
+            sale.Tax = Math.Round(sale.SubTotal * TaxRate, 2, MidpointRounding.AwayFromZero); // same rounding as the WPF preview
             sale.Total = sale.SubTotal + sale.Tax;
 
-            // 6. Save everything in one go (one transaction)
+            // Save everything in one go (one transaction)
             DbContext.Sales.Add(sale);
             await DbContext.SaveChangesAsync();
 
-            // 7. Return the receipt
+            // Return the receipt
             var saleDto = new SaleDto(
                 sale.Id,
                 sale.Date,

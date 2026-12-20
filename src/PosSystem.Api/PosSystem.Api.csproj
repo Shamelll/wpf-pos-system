@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="DTOs\" />
+    <ProjectReference Include="..\PosSystem.Core\PosSystem.Core.csproj" />
   </ItemGroup>
 
 </Project>

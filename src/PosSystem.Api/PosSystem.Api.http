@@ -1,10 +1,10 @@
 @PosSystem.Api_HostAddress = http://localhost:5017
+
 ### get all categories
 GET {{PosSystem.Api_HostAddress}}/api/categories
 Accept: application/json
 
 ### add a category
-
 POST {{PosSystem.Api_HostAddress}}/api/categories
 Content-Type: application/json
 
@@ -13,69 +13,66 @@ Content-Type: application/json
 }
 
 ### get a category by name
-
 GET {{PosSystem.Api_HostAddress}}/api/categories/search?name=drinks
 Accept: application/json
 
 ### get a category by id
-
 GET {{PosSystem.Api_HostAddress}}/api/categories/3
 Accept: application/json
 
-### get all products
+### delete a category by id (409 if it still has products)
+DELETE {{PosSystem.Api_HostAddress}}/api/categories/1
 
+### get all products
 GET {{PosSystem.Api_HostAddress}}/api/products
 Accept: application/json
 
 ### add a product
-
 POST {{PosSystem.Api_HostAddress}}/api/products
 Content-Type: application/json
 
 {
   "name": "book2",
-  "categoryid": "3",
-  "price": "250",
-  "quantity": "0"
+  "categoryId": 3,
+  "price": 250,
+  "quantity": 0
 }
 
 ### get a product by id
-
 GET {{PosSystem.Api_HostAddress}}/api/products/2
 Accept: application/json
 
 ### update a product by id
-
 PUT {{PosSystem.Api_HostAddress}}/api/products/2
 Content-Type: application/json
 
 {
   "name": "Chips",
-  "categoryid": "1",
-  "price": "50"
+  "categoryId": 1,
+  "price": 50
 }
 
-### update product stock by id (increase by amount)
-
+### add stock to a product (increases, doesn't replace)
 POST {{PosSystem.Api_HostAddress}}/api/products/2/stock
 Content-Type: application/json
 
 {
-  "Amount": "15"
+  "amount": 15
 }
 
-### delete category by id
-
-DELETE {{PosSystem.Api_HostAddress}}/api/categories/1/delete
-Accept: application/json
+### delete a product by id
+DELETE {{PosSystem.Api_HostAddress}}/api/products/2
 
 ### get all sales
-
 GET {{PosSystem.Api_HostAddress}}/api/sales
 Accept: application/json
 
 ### sales in a date range
 GET {{PosSystem.Api_HostAddress}}/api/sales?from=2026-12-01&to=2026-12-31
+Accept: application/json
+
+### get a sale by id
+GET {{PosSystem.Api_HostAddress}}/api/sales/1
 Accept: application/json
 
 ### checkout

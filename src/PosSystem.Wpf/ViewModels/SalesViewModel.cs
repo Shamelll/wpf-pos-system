@@ -35,6 +35,12 @@ public class SalesViewModel : ObservableObject
         view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(Product.Category)));
         view.SortDescriptions.Add(new SortDescription(nameof(Product.Category), ListSortDirection.Ascending));
         view.SortDescriptions.Add(new SortDescription(nameof(Product.Name), ListSortDirection.Ascending));
+        // Re-group and re-sort when a product is renamed or moved to another category
+        view.IsLiveGrouping = true;
+        view.IsLiveSorting = true;
+        view.LiveGroupingProperties.Add(nameof(Product.Category));
+        view.LiveSortingProperties.Add(nameof(Product.Category));
+        view.LiveSortingProperties.Add(nameof(Product.Name));
         Products = view;
 
         Cart.CollectionChanged += OnCartChanged;
@@ -45,7 +51,7 @@ public class SalesViewModel : ObservableObject
         DecreaseQuantityCommand = new RelayCommand(p => { if (p is CartItem item) DecreaseQuantity(item); });
         RemoveFromCartCommand = new RelayCommand(p => { if (p is CartItem item) Cart.Remove(item); });
         ClearCartCommand = new RelayCommand(ClearCart, () => Cart.Count > 0);
-        CheckoutCommand = new RelayCommand(Checkout, () => Cart.Count > 0);
+        CheckoutCommand = new AsyncRelayCommand(CheckoutAsync, () => Cart.Count > 0);
         ClearSearchCommand = new RelayCommand(() => SearchText = "");
     }
 
@@ -175,13 +181,13 @@ public class SalesViewModel : ObservableObject
         StatusMessage = "";
     }
 
-    public void Checkout()
+    public async Task CheckoutAsync()
     {
         if (Cart.Count == 0) return;
 
         decimal total = Total;
 
-        // 1. Amount tendered, if typed, must be a valid number and at least the total
+        // Amount tendered, if typed, must be a valid number and at least the total
         decimal? tendered = null;
         if (!string.IsNullOrWhiteSpace(AmountTendered))
         {
@@ -198,7 +204,7 @@ public class SalesViewModel : ObservableObject
             tendered = amount;
         }
 
-        // 2. Re-check stock, in case it changed since the items were added
+        // stock check with what we know locally (the API checks again for real)
         var shortLines = Cart.Where(i => i.Quantity > i.Product.Quantity).ToList();
         if (shortLines.Count > 0)
         {
@@ -207,39 +213,29 @@ public class SalesViewModel : ObservableObject
             return;
         }
 
-        // 3. Confirm
+        // Confirm
         if (!dialogs.Confirm($"Complete the sale of {ItemCount} item(s) for {Money(total)}?", "Finalize purchase"))
             return;
 
-        // 4. Build the sale with a snapshot of each line
-        int saleId = store.NextSaleId();
-        var items = Cart.Select(i => new SaleItem(saleId, i.Product.Id, i.Product.Name, i.Product.Category, i.Product.Price, i.Quantity)).ToList();
-        var sale = new Sale(saleId, DateTime.Now, items, Subtotal, Tax, total);
-
-        // 5. Lower stock
-        foreach (var line in Cart)
-            line.Product.Quantity -= line.Quantity;
-
-        // 6. Save; on failure put the stock back
+        // Send the cart to the API. It checks stock, calculates prices and tax,
+        // saves the sale and lowers stock, all in one go.
+        Sale sale;
         try
         {
-            store.RecordSale(sale);
+            sale = await store.CheckoutAsync(Cart);
         }
-        catch (Exception ex)
+        catch (ApiException ex)
         {
-            foreach (var line in Cart)
-                line.Product.Quantity += line.Quantity;
-
-            dialogs.ShowError("The sale could not be saved, so it was cancelled.\n\n" + ex.Message);
+            dialogs.ShowError("The sale could not be completed.\n\n" + ex.Message);
             return;
         }
 
-        // 7. Done
+        // Done. Show the numbers the API calculated.
         Cart.Clear();
         AmountTendered = "";
         StatusMessage = tendered.HasValue
-            ? $"Sale #{saleId} completed. Total {Money(total)}, change {Money(tendered.Value - total)}."
-            : $"Sale #{saleId} completed. Total {Money(total)}.";
+            ? $"Sale #{sale.Id} completed. Total {Money(sale.Total)}, change {Money(tendered.Value - sale.Total)}."
+            : $"Sale #{sale.Id} completed. Total {Money(sale.Total)}.";
     }
 
     // ---------- Keeping totals live ----------

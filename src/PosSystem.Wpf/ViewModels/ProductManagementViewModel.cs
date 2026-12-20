@@ -39,11 +39,12 @@ public class ProductManagementViewModel : ObservableObject
         view.LiveSortingProperties.Add(nameof(Product.Name));
         Products = view;
 
-        AddCategoryCommand = new RelayCommand(AddCategory);
-        AddProductCommand = new RelayCommand(AddProduct);
-        IncreaseStockCommand = new RelayCommand(IncreaseStock, () => SelectedProduct != null);
-        DeleteProductCommand = new RelayCommand(DeleteProduct, () => SelectedProduct != null);
+        AddCategoryCommand = new AsyncRelayCommand(AddCategoryAsync);
+        AddProductCommand = new AsyncRelayCommand(AddProductAsync);
+        IncreaseStockCommand = new AsyncRelayCommand(IncreaseStockAsync, () => SelectedProduct != null);
+        DeleteProductCommand = new AsyncRelayCommand(DeleteProductAsync, () => SelectedProduct != null);
         ClearSearchCommand = new RelayCommand(() => SearchText = "");
+        EditProductCommand = new RelayCommand(p => EditProduct(p as Product));
     }
 
     // ---------- Grid ----------
@@ -103,7 +104,30 @@ public class ProductManagementViewModel : ObservableObject
     public ICommand DeleteProductCommand { get; }
     public ICommand ClearSearchCommand { get; }
 
-    private void AddCategory()
+    // Run by double-clicking a row in the grid; the parameter is that row's product
+    public ICommand EditProductCommand { get; }
+
+    private void EditProduct(Product? product)
+    {
+        if (product == null) return;
+
+        var editor = new EditProductViewModel(product, store, dialogs);
+        dialogs.EditProduct(editor);   // waits until the window is closed
+
+        switch (editor.Result)
+        {
+            case EditProductResult.Saved:
+                SelectedProduct = product;
+                StatusMessage = $"Product \"{product.Name}\" updated.";
+                break;
+            case EditProductResult.Deleted:
+                SelectedProduct = null;
+                StatusMessage = $"Product \"{product.Name}\" deleted.";
+                break;
+        }
+    }
+
+    private async Task AddCategoryAsync()
     {
         string name = NewCategoryName.Trim();
 
@@ -119,22 +143,21 @@ public class ProductManagementViewModel : ObservableObject
             return;
         }
 
-        // Insert in alphabetical order
-        var category = new Category(name);
-        int index = 0;
-        while (index < Categories.Count && string.Compare(Categories[index].Name, name, StringComparison.CurrentCultureIgnoreCase) < 0)
-            index++;
-        Categories.Insert(index, category);
+        try
+        {
+            var category = await store.AddCategoryAsync(name);
 
-        if (!TrySave(store.SaveCategories, () => Categories.Remove(category)))
-            return;
-
-        NewCategoryName = "";
-        NewProductCategory = category; // pre-select it in the Add Product form
-        StatusMessage = $"Category \"{name}\" added.";
+            NewCategoryName = "";
+            NewProductCategory = category; // pre-select it in the Add Product form
+            StatusMessage = $"Category \"{category.Name}\" added.";
+        }
+        catch (ApiException ex)
+        {
+            dialogs.ShowError(ex.Message, "Can't add category");
+        }
     }
 
-    private void AddProduct()
+    private async Task AddProductAsync()
     {
         // Collect every problem and show them together
         var errors = new List<string>();
@@ -162,20 +185,23 @@ public class ProductManagementViewModel : ObservableObject
             return;
         }
 
-        var product = new Product(store.NextProductId(), name, NewProductCategory!.Name, Math.Round(price, 2), quantity);
-        store.Products.Add(product);
+        try
+        {
+            var product = await store.AddProductAsync(name, NewProductCategory!, Math.Round(price, 2), quantity);
 
-        if (!TrySave(store.SaveProducts, () => store.Products.Remove(product)))
-            return;
-
-        NewProductName = "";
-        NewProductPrice = "";
-        NewProductQuantity = "";
-        SelectedProduct = product;
-        StatusMessage = $"Product \"{product.Name}\" added with ID {product.Id}.";
+            NewProductName = "";
+            NewProductPrice = "";
+            NewProductQuantity = "";
+            SelectedProduct = product;
+            StatusMessage = $"Product \"{product.Name}\" added with ID {product.Id}.";
+        }
+        catch (ApiException ex)
+        {
+            dialogs.ShowError(ex.Message, "Can't add product");
+        }
     }
 
-    private void IncreaseStock()
+    private async Task IncreaseStockAsync()
     {
         var product = SelectedProduct;
         if (product == null)
@@ -190,16 +216,20 @@ public class ProductManagementViewModel : ObservableObject
             return;
         }
 
-        product.Quantity += amount;
+        try
+        {
+            await store.IncreaseStockAsync(product, amount);
 
-        if (!TrySave(store.SaveProducts, () => product.Quantity -= amount))
-            return;
-
-        StockToAdd = "";
-        StatusMessage = $"Added {amount} to \"{product.Name}\". New stock: {product.Quantity}.";
+            StockToAdd = "";
+            StatusMessage = $"Added {amount} to \"{product.Name}\". New stock: {product.Quantity}.";
+        }
+        catch (ApiException ex)
+        {
+            dialogs.ShowError(ex.Message, "Can't add stock");
+        }
     }
 
-    private void DeleteProduct()
+    private async Task DeleteProductAsync()
     {
         var product = SelectedProduct;
         if (product == null)
@@ -211,30 +241,16 @@ public class ProductManagementViewModel : ObservableObject
         if (!dialogs.Confirm($"Delete \"{product.Name}\"? Past sales keep their copy of it.", "Delete product"))
             return;
 
-        int index = store.Products.IndexOf(product);
-        store.Products.RemoveAt(index);
-
-        if (!TrySave(store.SaveProducts, () => store.Products.Insert(index, product)))
-            return;
-
-        SelectedProduct = null;
-        StatusMessage = $"Product \"{product.Name}\" deleted.";
-    }
-
-    // Runs a save; if it fails, undoes the in-memory change and shows the error,
-    // so memory and disk never disagree
-    private bool TrySave(Action save, Action undo)
-    {
         try
         {
-            save();
-            return true;
+            await store.DeleteProductAsync(product);
+
+            SelectedProduct = null;
+            StatusMessage = $"Product \"{product.Name}\" deleted.";
         }
-        catch (Exception ex)
+        catch (ApiException ex)
         {
-            undo();
-            dialogs.ShowError("The change could not be saved and has been undone.\n\n" + ex.Message);
-            return false;
+            dialogs.ShowError(ex.Message, "Can't delete product");
         }
     }
 }

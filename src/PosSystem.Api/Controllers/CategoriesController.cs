@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PosSystem.Api.Data;
-using PosSystem.Api.DTOs;
+using PosSystem.Core.DTOs;
 using PosSystem.Api.Entities;
 
 namespace PosSystem.Api.Controllers

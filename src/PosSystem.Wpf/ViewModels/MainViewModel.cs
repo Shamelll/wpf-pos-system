@@ -7,9 +7,8 @@ namespace PosSystem.Wpf.ViewModels;
 // All three tabs share the same DataStore and IDialogService.
 public class MainViewModel : ObservableObject
 {
-    public MainViewModel(DataStore store, IDialogService dialogs, string dataDirectory)
+    public MainViewModel(DataStore store, IDialogService dialogs)
     {
-        DataDirectory = dataDirectory;
 
         Sales = new SalesViewModel(store, dialogs);
         ProductManagement = new ProductManagementViewModel(store, dialogs);
@@ -20,6 +19,4 @@ public class MainViewModel : ObservableObject
     public ProductManagementViewModel ProductManagement { get; }
     public HistoryViewModel History { get; }
 
-    // Path of the CSV folder. Currently not displayed anywhere.
-    public string DataDirectory { get; }
 }

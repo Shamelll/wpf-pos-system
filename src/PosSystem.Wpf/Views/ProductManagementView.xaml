@@ -1,6 +1,7 @@
 <UserControl x:Class="PosSystem.Wpf.Views.ProductManagementView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:common="clr-namespace:PosSystem.Wpf.Common">
     <DockPanel>
         <Grid DockPanel.Dock="Top" Height="250">
             <Grid.ColumnDefinitions>
@@ -131,7 +132,7 @@
         </Grid>
 
         <!-- ========== Product table ========== -->
-        <GroupBox Header="Products">
+        <GroupBox Header="Products (double-click a product to edit it)">
             <DockPanel>
                 <DockPanel DockPanel.Dock="Top" Margin="0,2,0,6">
                     <TextBlock Text="Search:" Style="{StaticResource FormLabel}" />
@@ -141,7 +142,8 @@
 
                 <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusMessage}" Style="{StaticResource Status}" Margin="2,6,2,0" />
 
-                <DataGrid ItemsSource="{Binding Products}" SelectedItem="{Binding SelectedProduct}">
+                <DataGrid ItemsSource="{Binding Products}" SelectedItem="{Binding SelectedProduct}"
+                          common:RowDoubleClick.Command="{Binding EditProductCommand}">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="60" />
                         <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="2*" />

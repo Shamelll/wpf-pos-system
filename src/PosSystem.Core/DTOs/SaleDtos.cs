@@ -1,4 +1,4 @@
-namespace PosSystem.Api.DTOs
+namespace PosSystem.Core.DTOs
 {
     // OUT: one line on a receipt. A snapshot of the product at the time of the sale.
     public record SaleItemDto(int ProductId, string ProductName, string Category, decimal UnitPrice, int Quantity, decimal LineTotal);
