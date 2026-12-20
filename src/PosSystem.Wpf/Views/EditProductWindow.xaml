@@ -1,0 +1,62 @@
+<Window x:Class="PosSystem.Wpf.Views.EditProductWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{Binding Title}"
+        Width="440" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FontFamily="Microsoft Sans Serif" FontSize="15">
+    <Window.InputBindings>
+        <!-- Esc = Cancel (Enter = Save, through IsDefault on the Save button) -->
+        <KeyBinding Key="Escape" Command="{Binding CancelCommand}" />
+    </Window.InputBindings>
+    <DockPanel Margin="8">
+        <!-- Save / Delete / Cancel, same button styles as the main window -->
+        <Grid DockPanel.Dock="Bottom" Height="40" Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Button Grid.Column="0" Content="Save" Style="{StaticResource SuccessButton}"
+                    IsDefault="True" Command="{Binding SaveCommand}" />
+            <Button Grid.Column="1" Content="Delete" Style="{StaticResource DangerButton}"
+                    Command="{Binding DeleteCommand}" />
+            <Button Grid.Column="2" Content="Cancel" Command="{Binding CancelCommand}" />
+        </Grid>
+
+        <Border Style="{StaticResource Panel}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="95" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="38" />
+                    <RowDefinition Height="38" />
+                    <RowDefinition Height="38" />
+                    <RowDefinition Height="38" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.ColumnSpan="2" Text="{Binding Title}" Style="{StaticResource PanelTitle}" />
+
+                <TextBlock Grid.Row="1" Text="Category:" Style="{StaticResource FormLabel}" />
+                <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Categories}"
+                          SelectedItem="{Binding SelectedCategory}" DisplayMemberPath="Name" />
+
+                <TextBlock Grid.Row="2" Text="Name:" Style="{StaticResource FormLabel}" />
+                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+
+                <TextBlock Grid.Row="3" Text="Price:" Style="{StaticResource FormLabel}" />
+                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Price, UpdateSourceTrigger=PropertyChanged}" />
+
+                <!-- Stock is shown but not editable: it only changes through Add stock or a sale -->
+                <TextBlock Grid.Row="4" Text="In stock:" Style="{StaticResource FormLabel}" />
+                <TextBlock Grid.Row="4" Grid.Column="1" VerticalAlignment="Center">
+                    <Run Text="{Binding Product.Quantity, Mode=OneWay}" />
+                    <Run Text="  (use Add stock to change)" Foreground="{StaticResource MutedTextBrush}" />
+                </TextBlock>
+            </Grid>
+        </Border>
+    </DockPanel>
+</Window>

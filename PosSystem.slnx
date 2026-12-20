@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/PosSystem.Api/PosSystem.Api.csproj" />
+  <Project Path="src/PosSystem.Core/PosSystem.Core.csproj" />
+  <Project Path="src/PosSystem.Wpf/PosSystem.Wpf.csproj" />
+</Solution>
